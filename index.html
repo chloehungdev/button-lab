@@ -26,13 +26,43 @@ html,body{height:100%}
 body{
   margin:0; color:var(--ink);
   font:16px/1.55 Sora,system-ui,-apple-system,Segoe UI,Inter,Roboto,Helvetica,Arial;
-  background:
-    radial-gradient(1200px 600px at -10% -10%, #313a7c 0%, transparent 60%),
-    radial-gradient(900px 520px at 110% 0%, #0e6df0 0%, transparent 55%),
-    radial-gradient(1000px 650px at 50% 120%, #ff7ab6 0%, transparent 60%),
-    var(--bg);
+  background: transparent;
 }
 a{color:inherit}
+
+/* ===== Fixed cinematic gradient layer ===== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  width: 110vw;
+  height: 110svh;
+  left: -5vw;
+  top: -5svh;
+  background:
+    radial-gradient(1200px 600px at -10% -10%, #313a7c 0%, transparent 60%),
+    radial-gradient(900px 520px at 110% 0%,  #0e6df0 0%, transparent 55%),
+    radial-gradient(1000px 650px at 50% 120%, #ff7ab6 0%, transparent 60%),
+    #0b1020;
+  transform: translateZ(0);
+  will-change: transform;
+  filter: saturate(120%) contrast(105%);
+}
+
+/* ===== Full-page background particles ===== */
+#bg-particles {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .55;
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce){ #bg-particles{ display:none !important } }
 
 /* =====================  HEADER  ===================== */
 .header{
@@ -142,25 +172,45 @@ h1{
 .btn:hover::before{background-size:180% 100%}
 .no-shine::before{display:none}
 
-/* Ripple */
+/* Ripple host */
 .ripple{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 
 /* Particles */
 .particle{position:absolute;top:50%;left:50%;width:10px;height:10px;border-radius:3px;transform:translate(-50%,-50%);pointer-events:none;will-change:transform,opacity}
 @keyframes burst{0%{transform:translate(var(--x0),var(--y0)) scale(.6) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1) rotate(var(--rot));opacity:0}}
 
+/* ===== Extra Motion Types ===== */
+.pulse:hover{ animation:pulse .9s ease-in-out }
+@keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(255,255,255,.25)} 70%{box-shadow:0 0 0 14px rgba(255,255,255,0)} 100%{box-shadow:0 0 0 0 rgba(255,255,255,0)} }
+
+.bounce:hover{ animation:bounce .6s ease }
+@keyframes bounce{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.tilt:hover{ transform: translateY(-2px) rotate(-.8deg) }
+
+.border-glow{ box-shadow:0 0 0 2px #fff4, 0 18px 46px rgba(0,0,0,.35) }
+
+.gradient-animate{
+  background-size: 200% 200%;
+  animation: gradientMove 3.5s ease infinite;
+}
+@keyframes gradientMove{
+  0%{ background-position: 0% 50% }
+  50%{ background-position: 100% 50% }
+  100%{ background-position: 0% 50% }
+}
+
 /* Fun motion extras */
 .jelly:hover{animation:jelly .6s ease}
 @keyframes jelly{0%,100%{transform:scale(1)}25%{transform:scale(1.06,.94)}50%{transform:scale(.96,1.04)}75%{transform:scale(1.02,.98)}}
 .wobble:hover{animation:wobble .7s ease}
 @keyframes wobble{0%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-1deg)}50%{transform:translateX(2px) rotate(1deg)}75%{transform:translateX(-1px) rotate(-.5deg)}100%{transform:translateX(0)}}
-.glow{box-shadow:0 0 0 2px #fff4, 0 18px 46px rgba(0,0,0,.35)}
 
 /* Modal / Toast (copy code + preview) */
 .modal-backdrop{position:fixed;inset:0;background:rgba(5,10,20,.6);display:none;align-items:center;justify-content:center;z-index:999;backdrop-filter: blur(6px)}
 .modal{width:min(980px,92vw);background:#0f1730f0;color:#eaf1ff;border:1px solid #ffffff20;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:16px;display:grid;gap:10px}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tabs{display:flex;gap:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tab{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:#eaf1ff;cursor:pointer}
 .tab[aria-selected="true"]{background:#ffffff22}
 .codebox{position:relative;background:#020515;border:1px solid #ffffff18;border-radius:12px;padding:12px;max-height:55vh;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.45}
@@ -175,335 +225,120 @@ h1{
 .preview-live{display:grid;place-items:center;background:#0b1020; border:1px solid #ffffff14; border-radius:12px; padding:24px}
 .preview-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 
+/* Collapsible groups (used by FAQ too) */
+details.group{border:1px dashed var(--line); border-radius:12px; padding:8px 10px; background:#ffffff08}
+details.group summary{cursor:pointer; display:flex; align-items:center; justify-content:space-between; list-style:none}
+details.group summary::-webkit-details-marker{display:none}
+details.group[open]{background:#ffffff10}
+
 /* accessibility */
 @media (prefers-reduced-motion: reduce){
   .particle{display:none!important}
   .btn{transition:none}
   .btn:hover,.btn:active{transform:none}
 }
-/* Full-page background particles */
-#bg-particles {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: -1;
-  display: block;
-  pointer-events: none;
-  opacity: 0.55;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #bg-particles {
-    display: none !important;
-  }
-}
-/* Ensure page can show layers */
-html, body {
-  height: 100%;
-}
-
-body {
-  margin: 0;
-  min-height: 100svh;       /* mobile-safe viewport unit */
-  background: transparent;   /* let our fixed layers show */
-  position: relative;        /* stacking context for content */
-  overflow-x: hidden;
-}
-
-/* ===== Full-page gradient layer (behind particles) ===== */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;                  /* full viewport */
-  z-index: -2;               /* below particles canvas */
-  pointer-events: none;
-
-  /* Oversized to avoid any edge clipping on large monitors */
-  width: 110vw;
-  height: 110svh;
-  left: -5vw;
-  top: -5svh;
-
-  /* Your cinematic gradients — now pinned to viewport */
-  background:
-    radial-gradient(1200px 600px at -10% -10%, #313a7c 0%, transparent 60%),
-    radial-gradient(900px 520px at 110% 0%,  #0e6df0 0%, transparent 55%),
-    radial-gradient(1000px 650px at 50% 120%, #ff7ab6 0%, transparent 60%),
-    #0b1020; /* base canvas */
-  transform: translateZ(0);
-  will-change: transform;
-  filter: saturate(120%) contrast(105%);
-}
-
-/* ===== Particles layer stays above gradients ===== */
-#bg-particles {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100svh;
-  z-index: -1;               /* above ::before, below content */
-  pointer-events: none;
-  opacity: .55;
-  mix-blend-mode: screen;    /* optional: glow-ish blend */
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #bg-particles { display: none !important; }
-}
-/* Trigger button (shown only on tablet/mobile) */
-.filter-toggle{
-  display:none;
-  border:1px solid var(--line);
-  background:#ffffff10;
-  color:#eaf1ff;
-  padding:8px 12px;
-  border-radius:10px;
-  backdrop-filter: blur(8px);
-}
-@media (max-width: 1024px){
-  .filter-toggle{ display:inline-flex; align-items:center; gap:8px }
-}
-
-/* Drawer container */
-.filters-drawer{
-  position:fixed;
-  top:0; left:0;
-  width:min(92vw, 360px);
-  height:100vh;
-  background:rgba(15,23,48,.88);
-  border-right:1px solid var(--line);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 20px 60px rgba(0,0,0,.45);
-  transform: translateX(-100%);
-  transition: transform .28s cubic-bezier(.2,.8,.2,1);
-  z-index: 60;
-  display:flex; flex-direction:column;
-  overscroll-behavior: contain;
-}
-.filters-drawer.is-open{ transform: translateX(0) }
-
-.drawer-header{
-  display:flex; align-items:center; justify-content:space-between;
-  gap:8px; padding:14px 16px; border-bottom:1px solid var(--line);
-}
-.drawer-header h2{ margin:0; font-size:16px; letter-spacing:.4px }
-.drawer-close{
-  border:1px solid var(--line);
-  background:#ffffff10; color:#eaf1ff;
-  border-radius:10px; padding:6px 10px; cursor:pointer;
-}
-
-/* Drawer body scroll */
-.drawer-body{
-  overflow:auto; padding:14px 12px 24px;
-}
-
-/* Overlay */
-.drawer-backdrop{
-  position:fixed; inset:0; z-index:50;
-  background: rgba(0,0,0,.45);
-  opacity:0; transition: opacity .2s ease;
-}
-.drawer-backdrop.show{ opacity:1 }
-
-/* Desktop: keep original sidebar layout; hide drawer shell */
-@media (min-width: 1025px){
-  #filter-toggle{ display:none }
-  #filter-drawer{ position:static; transform:none; height:auto; width:320px; background:transparent; box-shadow:none; border-right:none; backdrop-filter:none }
-  #drawer-backdrop{ display:none !important }
-  .drawer-header, .drawer-close{ display:none }
-  .drawer-body{ overflow:visible; padding:0 }
-}
 </style>
 </head>
 <body>
-    <!-- Collapsible sidebar (drop-in) -->
-<style>
-  /* container class is for styles only; script adds it automatically */
-  .filter-group{
-    border-top: 1px dashed var(--line);
-    margin: 10px 0;
-  }
-  .filter-group:first-of-type{ border-top:none }
-  .filter-group > summary{
-    list-style: none;
-    cursor: pointer;
-    display:flex; align-items:center; justify-content:space-between;
-    gap:8px; padding:10px 6px; border-radius:10px;
-    color:#eaf1ff; background:#ffffff10; border:1px solid var(--line);
-    transition: background .2s ease, transform .15s ease;
-  }
-  .filter-group > summary:hover{ background:#ffffff18; transform:translateY(-1px) }
-  .filter-group > summary::-webkit-details-marker{ display:none }
-  .filter-group > summary::after{
-    content:"▾"; opacity:.75; transition: transform .22s ease;
-  }
-  .filter-group[open] > summary::after{ transform: rotate(180deg) }
 
-  .filter-group__body{ padding:8px 4px 12px 6px; }
-  .filter-group[open] .filter-group__body{ animation: fg-reveal .22s ease }
-  @keyframes fg-reveal{ from{opacity:0; transform:translateY(-2px)} to{opacity:1; transform:translateY(0)} }
-
-  /* Desktop: show all open by default */
-  @media (min-width:1025px){
-    .filter-group{ border-top:1px dashed var(--line) }
-  }
-</style>
-
-<script>
-(()=> {
-  // Find your sidebar host (works whether it's in the drawer or static)
-  const host =
-    document.querySelector('#filter-drawer .sidebar') ||
-    document.querySelector('.sidebar') ||
-    document.querySelector('.filters');
-  if (!host) return;
-
-  // Collect top-level H2/H3 headings inside the sidebar
-  const headings = Array.from(host.children).filter(el =>
-    /^H[23]$/.test(el.tagName)
-  );
-  if (!headings.length) return;
-
-  headings.forEach(h => {
-    // Skip if already converted
-    if (h.closest('details')) return;
-
-    const details = document.createElement('details');
-    details.className = 'filter-group';
-
-    // Desktop default: open; mobile accordion closes others (below)
-    details.open = true;
-
-    const sum = document.createElement('summary');
-    sum.textContent = h.textContent.trim();
-
-    const bodyWrap = document.createElement('div');
-    bodyWrap.className = 'filter-group__body';
-
-    // Move all siblings until the next heading into bodyWrap
-    let sib = h.nextElementSibling;
-    while (sib && !/^H[23]$/.test(sib.tagName)) {
-      const next = sib.nextElementSibling;
-      bodyWrap.appendChild(sib);
-      sib = next;
-    }
-
-    details.append(sum, bodyWrap);
-    host.replaceChild(details, h);
-  });
-
-  // Accordion behavior on tablet/mobile
-  const mq = window.matchMedia('(max-width: 1024px)');
-  function wireAccordion() {
-    if (!mq.matches) return; // only mobile/tablet
-    host.addEventListener('click', (e) => {
-      const sum = e.target.closest('summary');
-      if (!sum || !host.contains(sum)) return;
-      const current = sum.parentElement;
-      // Close other groups
-      host.querySelectorAll('details.filter-group[open]').forEach(d => {
-        if (d !== current) d.removeAttribute('open');
-      });
-    });
-  }
-  wireAccordion();
-  mq.addEventListener('change', () => {
-    // Re-open all on desktop; keep as is on mobile
-    if (!mq.matches) {
-      host.querySelectorAll('details.filter-group').forEach(d => d.open = true);
-    }
-  });
-})();
-</script>
-    <!-- Floating particles (background) -->
+<!-- Floating particles -->
 <canvas id="bg-particles" aria-hidden="true"></canvas>
-  <div class="header">
-    <h1>Button Lab Playground</h1>
-    <div class="sub">Explore styles, shapes, sizes & effects • Switch themes • Copy HTML/Liquid • Have fun 🎉</div>
 
-    <div class="toolbar" id="themes">
-      <button class="pill" data-preset="sunrise" aria-current="true">🌅 Sunrise</button>
-      <button class="pill" data-preset="candy">🍬 Candy</button>
-      <button class="pill" data-preset="ocean">🌊 Ocean</button>
-      <button class="pill" data-preset="neon">⚡️ Neon</button>
-      <span class="pill" style="display:inline-flex;align-items:center;gap:10px">
-        🎨 Custom
-        <span class="color-chip"><input type="color" id="c1" value="#ff8a00" title="Gradient Start"></span>
-        <span class="color-chip"><input type="color" id="c2" value="#ffdd55" title="Gradient End"></span>
-        <span class="color-chip"><input type="color" id="c3" value="#00e5ff" title="Confetti Accent"></span>
-      </span>
+<div class="header">
+  <h1>Button Lab Playground</h1>
+  <div class="sub">Explore styles, shapes, sizes & effects • Switch themes • Copy HTML/Liquid • Have fun 🎉</div>
+
+  <div class="toolbar" id="themes">
+    <button class="pill" data-preset="sunrise" aria-current="true">🌅 Sunrise</button>
+    <button class="pill" data-preset="candy">🍬 Candy</button>
+    <button class="pill" data-preset="ocean">🌊 Ocean</button>
+    <button class="pill" data-preset="neon">⚡️ Neon</button>
+    <span class="pill" style="display:inline-flex;align-items:center;gap:10px">
+      🎨 Custom
+      <span class="color-chip"><input type="color" id="c1" value="#ff8a00" title="Gradient Start"></span>
+      <span class="color-chip"><input type="color" id="c2" value="#ffdd55" title="Gradient End"></span>
+      <span class="color-chip"><input type="color" id="c3" value="#00e5ff" title="Confetti Accent"></span>
+    </span>
+    <span class="pill" style="display:inline-flex;align-items:center;gap:8px">
+      🧴 Single Color
+      <input type="checkbox" id="flatToggle" title="Use a single color"/>
+      <span class="color-chip"><input type="color" id="cFlat" value="#66e1ff" title="Single Color"></span>
+    </span>
+  </div>
+  <div class="note">Hover = soft burst • Click = celebration burst • Ripple + magnetic + fun effects</div>
+</div>
+
+<div class="container">
+  <!-- SIDEBAR CONTROLS -->
+  <aside class="sidebar">
+    <h3>Filters</h3>
+    <div class="group">
+      <div class="checkbox"><input type="checkbox" class="flt" data-tag="style" checked> <label>Styles</label></div>
+      <div class="checkbox"><input type="checkbox" class="flt" data-tag="shape" checked> <label>Shapes</label></div>
+      <div class="checkbox"><input type="checkbox" class="flt" data-tag="size" checked> <label>Sizes</label></div>
+      <div class="checkbox"><input type="checkbox" class="flt" data-tag="special" checked> <label>Specials</label></div>
     </div>
-    <div class="note">Hover = soft burst • Click = celebration burst • Ripple + magnetic + fun effects</div>
-  </div>
 
-  <div class="container">
-    <!-- SIDEBAR CONTROLS -->
-    <aside class="sidebar">
-      <h3>Filters</h3>
-      <div class="group">
-        <div class="checkbox"><input type="checkbox" class="flt" data-tag="style" checked> <label>Styles</label></div>
-        <div class="checkbox"><input type="checkbox" class="flt" data-tag="shape" checked> <label>Shapes</label></div>
-        <div class="checkbox"><input type="checkbox" class="flt" data-tag="size" checked> <label>Sizes</label></div>
-        <div class="checkbox"><input type="checkbox" class="flt" data-tag="special" checked> <label>Specials</label></div>
-      </div>
-
-      <div class="group">
-        <h3>Effects</h3>
-        <div class="checkbox"><input type="checkbox" id="fx-confetti" checked> <label>Confetti</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-ripple" checked> <label>Ripple</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-shine" checked> <label>Shine Sweep</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-magnetic" checked> <label>Magnetic Hover</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-jelly"> <label>Jelly</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-wobble"> <label>Wobble</label></div>
-        <div class="checkbox"><input type="checkbox" id="fx-glow"> <label>Glow</label></div>
-      </div>
-
-      <div class="group">
-        <h3>Utilities</h3>
-        <button class="pill" id="open-preview">👀 Live Preview</button>
-        <button class="pill" id="copy-theme">📋 Copy Theme CSS Vars</button>
-      </div>
-    </aside>
-
-    <!-- GALLERY -->
-    <main class="gallery" id="gallery"></main>
-  </div>
-
-  <!-- MODALS -->
-  <div class="modal-backdrop" id="copy-modal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
-      <div class="modal-head">
-        <strong id="copyTitle">Copy Code</strong>
-        <div class="tabs">
-          <button class="tab" data-tab="html" aria-selected="true">HTML</button>
-          <button class="tab" data-tab="liquid">Shopify Liquid</button>
-        </div>
-      </div>
-      <div class="codebox"><pre id="code-content"></pre></div>
-      <div class="modal-actions">
-        <button class="btn-ghost" id="close-modal">Close</button>
-        <button class="btn-primary" id="copy-to-clipboard">Copy</button>
-      </div>
+    <div class="group">
+      <h3>Effects</h3>
+      <div class="checkbox"><input type="checkbox" id="fx-confetti" checked> <label>Confetti</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-ripple" checked> <label>Ripple</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-shine" checked> <label>Shine Sweep</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-magnetic" checked> <label>Magnetic Hover</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-pulse"> <label>Pulse Ring</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-bounce"> <label>Bounce</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-tilt"> <label>Tilt</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-borderglow"> <label>Border Glow</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-animated-gradient"> <label>Animated Gradient</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-jelly"> <label>Jelly</label></div>
+      <div class="checkbox"><input type="checkbox" id="fx-wobble"> <label>Wobble</label></div>
     </div>
-  </div>
 
-  <div class="modal-backdrop" id="preview-modal" aria-hidden="true">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-      <div class="modal-head">
-        <strong id="previewTitle">Live Preview</strong>
-      </div>
-      <div class="preview-box">
-        <div class="preview-live"><div class="preview-row" id="preview-row"></div></div>
-        <div class="modal-actions"><button class="btn-ghost" id="close-preview">Close</button></div>
+    <div class="group">
+      <h3>Utilities</h3>
+      <button class="pill" id="open-preview">👀 Live Preview</button>
+      <button class="pill" id="copy-theme">📋 Copy Theme CSS Vars</button>
+    </div>
+  </aside>
+
+  <!-- GALLERY -->
+  <main class="gallery" id="gallery"></main>
+</div>
+
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="copy-modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+    <div class="modal-head">
+      <strong id="copyTitle">Copy Code</strong>
+      <div class="tabs">
+        <button class="tab" data-tab="html" aria-selected="true">HTML (Button)</button>
+        <button class="tab" data-tab="html-link">HTML (Link)</button>
+        <button class="tab" data-tab="liquid">Shopify (Button)</button>
+        <button class="tab" data-tab="liquid-link">Shopify (Link)</button>
       </div>
     </div>
+    <div class="codebox"><pre id="code-content"></pre></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="close-modal">Close</button>
+      <button class="btn-primary" id="copy-to-clipboard">Copy</button>
+    </div>
   </div>
+</div>
 
-  <div class="toast" id="toast">Copied to clipboard</div>
+<div class="modal-backdrop" id="preview-modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-head">
+      <strong id="previewTitle">Live Preview</strong>
+    </div>
+    <div class="preview-box">
+      <div class="preview-live"><div class="preview-row" id="preview-row"></div></div>
+      <div class="modal-actions"><button class="btn-ghost" id="close-preview">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard</div>
 
 <script>
 /* =====================  THEMES  ===================== */
@@ -525,9 +360,35 @@ document.getElementById('themes').addEventListener('click', (e)=>{
   document.querySelectorAll('#themes .pill[aria-current]').forEach(b=>b.removeAttribute('aria-current'));
   btn.setAttribute('aria-current','true');
   setTheme(PRESETS[btn.dataset.preset]);
+  if(document.getElementById('flatToggle').checked){
+    // keep single color dominance after preset switch
+    const v = document.getElementById('cFlat').value;
+    setTheme({ gradient:[v,v], confetti:[v,'#ffffff','#ffd166'] });
+  }
 });
+// Single color mode
+document.getElementById('flatToggle').addEventListener('change', (e)=>{
+  if(e.target.checked){
+    const v = document.getElementById('cFlat').value;
+    setTheme({ gradient:[v,v], confetti:[v,'#ffffff','#ffd166'] });
+  } else {
+    // revert to custom dual pickers or active preset
+    const c1 = document.getElementById('c1').value;
+    const c2 = document.getElementById('c2').value;
+    const c3 = document.getElementById('c3').value;
+    setTheme({ gradient:[c1,c2], confetti:[c1,c2,c3,'#ffffff','#ffd166']});
+  }
+});
+document.getElementById('cFlat').addEventListener('input', ()=>{
+  if(document.getElementById('flatToggle').checked){
+    const v = document.getElementById('cFlat').value;
+    setTheme({ gradient:[v,v], confetti:[v,'#ffffff','#ffd166'] });
+  }
+});
+// Dual/custom pickers
 ['c1','c2','c3'].forEach(id=>{
   document.getElementById(id).addEventListener('input', ()=>{
+    if(document.getElementById('flatToggle').checked) return;
     const c1 = document.getElementById('c1').value;
     const c2 = document.getElementById('c2').value;
     const c3 = document.getElementById('c3').value;
@@ -538,46 +399,57 @@ document.getElementById('themes').addEventListener('click', (e)=>{
 /* =====================  DATA  ===================== */
 const CARDS = [
   // Styles
-  {title:'Gradient',   tags:['style'], classes:'btn md shape-pill magnetic', label:'Shop Now'},
-  {title:'Solid',      tags:['style'], classes:'btn md shape-pill magnetic solid', label:'Add to Cart'},
-  {title:'Outline',    tags:['style'], classes:'btn md shape-pill magnetic outline', label:'Learn More'},
-  {title:'Ghost',      tags:['style'], classes:'btn md shape-pill magnetic ghost', label:'Secondary'},
-  {title:'Glass',      tags:['style'], classes:'btn md shape-pill magnetic glass', label:'Glass CTA'},
-  {title:'Soft',       tags:['style'], classes:'btn md shape-pill magnetic soft', label:'Soft Action'},
-  {title:'Neon',       tags:['style'], classes:'btn md shape-pill magnetic neon', label:'Neon Zap'},
+  {title:'Gradient',   tags:['style'], classes:'btn md shape-pill', label:'Shop Now'},
+  {title:'Solid',      tags:['style'], classes:'btn md shape-pill solid', label:'Add to Cart'},
+  {title:'Outline',    tags:['style'], classes:'btn md shape-pill outline', label:'Learn More'},
+  {title:'Ghost',      tags:['style'], classes:'btn md shape-pill ghost', label:'Secondary'},
+  {title:'Glass',      tags:['style'], classes:'btn md shape-pill glass', label:'Glass CTA'},
+  {title:'Soft',       tags:['style'], classes:'btn md shape-pill soft', label:'Soft Action'},
+  {title:'Neon',       tags:['style'], classes:'btn md shape-pill neon', label:'Neon Zap'},
 
   // Shapes
-  {title:'Pill',       tags:['shape'], classes:'btn md shape-pill magnetic', label:'Pill'},
-  {title:'Rounded',    tags:['shape'], classes:'btn md shape-rounded magnetic', label:'Rounded'},
-  {title:'Square',     tags:['shape'], classes:'btn md shape-square magnetic', label:'Square'},
+  {title:'Pill',       tags:['shape'], classes:'btn md shape-pill', label:'Pill'},
+  {title:'Rounded',    tags:['shape'], classes:'btn md shape-rounded', label:'Rounded'},
+  {title:'Square',     tags:['shape'], classes:'btn md shape-square', label:'Square'},
 
   // Sizes
-  {title:'Small',      tags:['size'], classes:'btn sm shape-pill magnetic', label:'Small'},
-  {title:'Medium',     tags:['size'], classes:'btn md shape-pill magnetic', label:'Medium'},
-  {title:'Large',      tags:['size'], classes:'btn lg shape-pill magnetic', label:'Large'},
+  {title:'Small',      tags:['size'], classes:'btn sm shape-pill', label:'Small'},
+  {title:'Medium',     tags:['size'], classes:'btn md shape-pill', label:'Medium'},
+  {title:'Large',      tags:['size'], classes:'btn lg shape-pill', label:'Large'},
 
   // Specials
-  {title:'Icon Only',  tags:['special'], classes:'btn md icon-only magnetic', label:'⚡️', aria:'Lightning'},
-  {title:'FAB',        tags:['special'], classes:'btn fab neon magnetic', label:'＋', aria:'Add'},
-  {title:'Split',      tags:['special'], classes:'btn split magnetic', split:true, label:'Primary'},
+  {title:'Icon Only',  tags:['special'], classes:'btn md icon-only', label:'⚡️', aria:'Lightning'},
+  {title:'FAB',        tags:['special'], classes:'btn fab neon', label:'＋', aria:'Add'},
+  {title:'Split',      tags:['special'], classes:'btn split', split:true, label:'Primary'},
 ];
 
 /* =====================  EFFECTS STATE  ===================== */
 const Effects = {
-  confetti: true, ripple: true, shine: true, magnetic: true, jelly: false, wobble: false, glow: false
+  confetti: true, ripple: true, shine: true, magnetic: true,
+  pulse:false, bounce:false, tilt:false, borderglow:false, animatedGradient:false,
+  jelly:false, wobble:false
 };
-['fx-confetti','fx-ripple','fx-shine','fx-magnetic','fx-jelly','fx-wobble','fx-glow'].forEach(id=>{
-  document.getElementById(id).addEventListener('change', (e)=>{
-    const k = id.replace('fx-',''); Effects[k] = e.target.checked;
-    // update gallery button classes for shine/jelly/wobble/glow immediately
-    document.querySelectorAll('.btn').forEach(b=>{
-      b.classList.toggle('no-shine', !Effects.shine);
-      b.classList.toggle('jelly', !!Effects.jelly);
-      b.classList.toggle('wobble', !!Effects.wobble);
-      b.classList.toggle('glow',   !!Effects.glow);
-    });
+const effectToggles = ['confetti','ripple','shine','magnetic','pulse','bounce','tilt','borderglow','animated-gradient','jelly','wobble'];
+effectToggles.forEach(k=>{
+  const el = document.getElementById('fx-'+k);
+  if(!el) return;
+  el.addEventListener('change', e=>{
+    const key = k.replace('-','');
+    Effects[key] = e.target.checked;
+    // update gallery
+    document.querySelectorAll('.gallery .btn').forEach(applyEffectClasses);
   });
 });
+function applyEffectClasses(btn){
+  btn.classList.toggle('no-shine', !Effects.shine);
+  btn.classList.toggle('pulse', !!Effects.pulse);
+  btn.classList.toggle('bounce', !!Effects.bounce);
+  btn.classList.toggle('tilt', !!Effects.tilt);
+  btn.classList.toggle('border-glow', !!Effects.borderglow);
+  btn.classList.toggle('gradient-animate', !!Effects.animatedGradient);
+  btn.classList.toggle('jelly', !!Effects.jelly);
+  btn.classList.toggle('wobble', !!Effects.wobble);
+}
 
 /* =====================  GALLERY RENDER  ===================== */
 const gallery = document.getElementById('gallery');
@@ -605,12 +477,7 @@ function renderGallery(){
       btn.appendChild(ripple);
     }
 
-    // apply effect classes based on toggles
-    btn.classList.toggle('no-shine', !Effects.shine);
-    btn.classList.toggle('jelly', !!Effects.jelly);
-    btn.classList.toggle('wobble', !!Effects.wobble);
-    btn.classList.toggle('glow',   !!Effects.glow);
-
+    applyEffectClasses(btn);
     demo.appendChild(btn);
 
     const actions = document.createElement('div'); actions.className='demo-controls';
@@ -632,7 +499,6 @@ function renderGallery(){
   });
 }
 renderGallery();
-// filter checkboxes
 document.querySelectorAll('.flt').forEach(cb=> cb.addEventListener('change', renderGallery));
 
 /* =====================  EFFECTS ENGINE  ===================== */
@@ -683,18 +549,26 @@ const copyModal = document.getElementById('copy-modal');
 const codeContent = document.getElementById('code-content');
 const copyBtn = document.getElementById('copy-to-clipboard');
 const closeCopy = document.getElementById('close-modal');
-let activeTab='html'; let activeSnip={html:'',liquid:''};
+let activeTab='html'; let activeSnip={html:'',htmlLink:'',liquid:'',liquidLink:''};
 
 function openCopyModal(snips){ activeSnip=snips; setTab('html'); copyModal.style.display='flex'; copyModal.setAttribute('aria-hidden','false'); }
 function closeCopyModal(){ copyModal.style.display='none'; copyModal.setAttribute('aria-hidden','true'); }
-function setTab(tab){ activeTab=tab; document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.tab===tab?'true':'false')); codeContent.textContent=(tab==='html'?activeSnip.html:activeSnip.liquid); }
+function setTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected', t.dataset.tab===tab?'true':'false'));
+  codeContent.textContent =
+    tab==='html'        ? activeSnip.html :
+    tab==='html-link'   ? activeSnip.htmlLink :
+    tab==='liquid'      ? activeSnip.liquid :
+                           activeSnip.liquidLink;
+}
 document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setTab(t.dataset.tab)));
 closeCopy.addEventListener('click', closeCopyModal);
 copyModal.addEventListener('click', (e)=>{ if(e.target===copyModal) closeCopyModal(); });
 copyBtn.addEventListener('click', async ()=>{ await navigator.clipboard.writeText(codeContent.textContent); toast('Copied to clipboard'); });
 
 function buildSnippetsFromButton(btn){
-  const keep = ['btn','sm','md','lg','shape-pill','shape-rounded','shape-square','solid','outline','ghost','glass','soft','neon','icon-only','fab','split'];
+  const keep = ['btn','sm','md','lg','shape-pill','shape-rounded','shape-square','solid','outline','ghost','glass','soft','neon','icon-only','fab','split','pulse','bounce','tilt','border-glow','gradient-animate','no-shine','jelly','wobble'];
   const cls = btn.className.split(/\s+/).filter(c=> keep.includes(c));
   const isSplit = cls.includes('split');
   const ariaLabel = btn.getAttribute('aria-label')||'';
@@ -710,11 +584,20 @@ function buildSnippetsFromButton(btn){
   <span class="label">${label}</span>
   <span class="caret">▾</span>
   <span class="ripple" aria-hidden="true"></span>
-</button>`
-:
+</button>` :
 `<button class="${cls.join(' ')}" ${ariaLabel?`aria-label="${ariaLabel}" `:''}data-confetti>
   <span class="ripple" aria-hidden="true"></span>${label}
 </button>`;
+
+  const htmlLink = isSplit ?
+`<a href="/collections/all" class="${cls.join(' ')}" data-confetti>
+  <span class="label">${label}</span>
+  <span class="caret">▾</span>
+  <span class="ripple" aria-hidden="true"></span>
+</a>` :
+`<a href="/products/your-handle" class="${cls.join(' ')}" ${ariaLabel?`aria-label="${ariaLabel}" `:''}data-confetti>
+  <span class="ripple" aria-hidden="true"></span>${label}
+</a>`;
 
   const liquid = isSplit ?
 `{% comment %} Button (split) — requires Button Lab CSS/JS {% endcomment %}
@@ -722,14 +605,25 @@ function buildSnippetsFromButton(btn){
   <span class="label">{{ '${label}' | escape }}</span>
   <span class="caret">▾</span>
   <span class="ripple" aria-hidden="true"></span>
-</button>`
-:
+</button>` :
 `{% comment %} Button — requires Button Lab CSS/JS {% endcomment %}
 <button class="${cls.join(' ')}" ${ariaLabel?`aria-label="${ariaLabel}" `:''}data-confetti>
   <span class="ripple" aria-hidden="true"></span>{{ '${label}' | escape }}
 </button>`;
 
-  return {html, liquid};
+  const liquidLink = isSplit ?
+`{% comment %} Link (split) — requires Button Lab CSS/JS {% endcomment %}
+<a href="{{ routes.all_products_collection_url }}" class="${cls.join(' ')}" data-confetti>
+  <span class="label">{{ '${label}' | escape }}</span>
+  <span class="caret">▾</span>
+  <span class="ripple" aria-hidden="true"></span>
+</a>` :
+`{% comment %} Link — requires Button Lab CSS/JS {% endcomment %}
+<a href="{{ product.url | default: routes.root_url }}" class="${cls.join(' ')}" ${ariaLabel?`aria-label="${ariaLabel}" `:''}data-confetti>
+  <span class="ripple" aria-hidden="true"></span>{{ '${label}' | escape }}
+</a>`;
+
+  return {html, htmlLink, liquid, liquidLink};
 }
 
 /* =====================  PREVIEW MODAL  ===================== */
@@ -737,7 +631,6 @@ const prevModal = document.getElementById('preview-modal');
 const prevRow = document.getElementById('preview-row');
 document.getElementById('open-preview').addEventListener('click', ()=>{
   prevRow.innerHTML='';
-  // clone first 6 cards for preview
   document.querySelectorAll('.gallery .btn').forEach((b,i)=>{ if(i<6){ const clone=b.cloneNode(true); prevRow.appendChild(clone); wireButton(clone); }});
   prevModal.style.display='flex'; prevModal.setAttribute('aria-hidden','false');
 });
@@ -764,6 +657,7 @@ document.addEventListener('click',(e)=>{
   const c=e.target.closest('.copy-btn'); if(!c) return;
   const btn = c.closest('.card').querySelector('.btn'); openCopyModal(buildSnippetsFromButton(btn));
 });
+
 /* ===== Floating Background Particles (Canvas) ===== */
 (function(){
   const cvs = document.getElementById('bg-particles');
@@ -778,7 +672,6 @@ document.addEventListener('click',(e)=>{
   const rand = (a,b)=> a + Math.random()*(b-a);
 
   function themeColors(){
-    // use your current theme variables so particles match the CTA gradient
     const css = getComputedStyle(document.documentElement);
     const c1 = css.getPropertyValue('--cta1').trim() || '#ffffff';
     const c2 = css.getPropertyValue('--cta2').trim() || '#ffffff';
@@ -807,8 +700,6 @@ document.addEventListener('click',(e)=>{
     H = cvs.height = Math.floor(h * dpr);
     cvs.style.width  = w + 'px';
     cvs.style.height = h + 'px';
-
-    // particle count scales with area (capped)
     const count = Math.min(180, Math.round((W*H)/(1200*1200) * 120) + 60);
     particles.length = 0;
     for(let i=0;i<count;i++) particles.push(make(true));
@@ -819,13 +710,10 @@ document.addEventListener('click',(e)=>{
     for(const p of particles){
       p.x += p.vx * dpr;
       p.y += p.vy * dpr;
-
-      // wrap edges
       if (p.x < -40) p.x = W+20;
       if (p.x > W+40) p.x = -20;
       if (p.y < -40) p.y = H+20;
       if (p.y > H+40) p.y = -20;
-
       ctx.globalAlpha = p.a;
       ctx.fillStyle = p.c;
       ctx.beginPath();
@@ -846,7 +734,7 @@ document.addEventListener('click',(e)=>{
   start();
   addEventListener('resize', resize);
 
-  // Recolor particles when your theme preset / custom pickers change
+  // Recolor particles when your theme changes
   const recolor = () => {
     palette = themeColors();
     particles.forEach((p,i)=>{ if(i%3===0) p.c = palette[(Math.random()*palette.length)|0]; });
@@ -854,11 +742,191 @@ document.addEventListener('click',(e)=>{
   document.getElementById('themes')?.addEventListener('click', (e)=>{
     if(e.target.closest('[data-preset]')) recolor();
   });
-  ['c1','c2','c3'].forEach(id=>{
+  ['c1','c2','c3','cFlat','flatToggle'].forEach(id=>{
     const el = document.getElementById(id);
     el && el.addEventListener('input', recolor);
+    el && el.addEventListener('change', recolor);
   });
 })();
 </script>
+<!-- ===== Collapsible FAQ (drop-in) ===== -->
+<section class="faq-wrap">
+  <style>
+    .faq-wrap{
+      max-width: 1100px;
+      margin: 40px auto 80px;
+      padding: 0 18px;
+      color: var(--ink);
+    }
+    .faq-title{
+      font-weight: 800;
+      font-size: clamp(20px, 2.6vw, 28px);
+      letter-spacing: .2px;
+      margin: 0 0 14px;
+      background: linear-gradient(90deg,#fff,#c2e9fb 40%,#ffdde1 80%);
+      -webkit-background-clip:text; background-clip:text; color: transparent;
+    }
+    .faq-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    details.faq-item{
+      background: #0f1730cc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.faq-item[open]{ background: #0f1730e6; }
+    .faq-item > summary{
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-item > summary::-webkit-details-marker{ display:none }
+    .faq-item > summary .chev{
+      opacity: .8;
+      transition: transform .22s ease;
+      font-size: 18px; line-height: 0;
+    }
+    .faq-item[open] > summary .chev{ transform: rotate(180deg) }
+    .faq-body{
+      padding: 0 16px 14px 16px;
+      display: grid; gap: 10px;
+    }
+    .faq-body p, .faq-body li{
+      color: #cfe3ff;
+      line-height: 1.6;
+      margin: 0;
+      /* fix wrapping of long snippets/words */
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .faq-body ol, .faq-body ul{ padding-left: 18px; margin: 0; display: grid; gap: 8px; }
+    .faq-body code{
+      background: #ffffff12;
+      border: 1px solid #ffffff1e;
+      border-radius: 6px;
+      padding: 0 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: .95em;
+      color: #eaf1ff;
+    }
+    .faq-body pre{
+      margin: 2px 0 6px;
+      background: #020515;
+      border: 1px solid #ffffff18;
+      border-radius: 8px;
+      padding: 10px 12px;
+      overflow: auto;
+      /* wrap long lines nicely on small screens */
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .faq-note{ font-size: 12px; opacity: .85 }
+  </style>
+
+  <h2 class="faq-title">FAQ — How to add custom buttons in Shopify?</h2>
+
+  <div class="faq-grid" id="faq">
+    <details class="faq-item" open>
+      <summary>
+        1) How do I include the CSS & JS in my theme?
+        <span class="chev">▾</span>
+      </summary>
+      <div class="faq-body">
+        <ol>
+          <li><strong>Create assets:</strong> add <code>assets/button-lab.css</code> and <code>assets/button-lab.js</code> and paste the CSS/JS from this playground.</li>
+          <li><strong>Include in layout:</strong> open <code>layout/theme.liquid</code> and add:
+            <pre><code>{% if template contains 'index' or template contains 'product' or template contains 'collection' %}
+  &lt;link rel="stylesheet" href="{{ 'button-lab.css' | asset_url }}"&gt;
+  &lt;script src="{{ 'button-lab.js' | asset_url }}" defer&gt;&lt;/script&gt;
+{% endif %}</code></pre>
+          </li>
+        </ol>
+        <p class="faq-note">Tip: remove the <code>{% if ... %}</code> guard if you want the assets site-wide.</p>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        2) Where should I paste button snippets?
+        <span class="chev">▾</span>
+      </summary>
+      <div class="faq-body">
+        <ul>
+          <li><strong>Homepage hero:</strong> <code>sections/featured-product.liquid</code> or hero section.</li>
+          <li><strong>Product page (PDP):</strong> <code>sections/main-product.liquid</code> near the Add-to-Cart form.</li>
+          <li><strong>Collection grid:</strong> <code>snippets/card-product.liquid</code> for per-item CTAs.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        3) How do I make it a link instead of a button?
+        <span class="chev">▾</span>
+      </summary>
+      <div class="faq-body">
+        <p>Use the <em>HTML (Link)</em> or <em>Shopify (Link)</em> tab in the Copy modal. Example:</p>
+        <pre><code>&lt;a href="{{ product.url }}" class="btn md shape-pill" data-confetti&gt;View product&lt;/a&gt;</code></pre>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        4) Can I change colors per page?
+        <span class="chev">▾</span>
+      </summary>
+      <div class="faq-body">
+        <p>Yes. Override CSS variables anywhere:</p>
+        <pre><code>:root{ --cta1:#ff7eb3; --cta2:#7afcff; --particle-colors:#ff7eb3,#7afcff,#ffffff }</code></pre>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary>
+        5) Accessibility & performance tips
+        <span class="chev">▾</span>
+      </summary>
+      <div class="faq-body">
+        <ul>
+          <li>Use clear labels (e.g. <code>aria-label</code> on icon buttons).</li>
+          <li>Respect <code>prefers-reduced-motion</code> (already built in).</li>
+          <li>Keep color contrast AA+ (adjust gradients if needed).</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    // Mobile accordion: only one FAQ open at a time on <=1024px
+    (function(){
+      const wrap = document.getElementById('faq');
+      if(!wrap) return;
+      const mq = window.matchMedia('(max-width: 1024px)');
+      function wire(){
+        if(!mq.matches) return;
+        wrap.addEventListener('toggle', (e)=>{
+          if(!(e.target instanceof HTMLDetailsElement) || !e.target.open) return;
+          wrap.querySelectorAll('details[open]').forEach(d=>{ if(d!==e.target) d.open = false; });
+        }, {capture:true});
+      }
+      wire();
+      mq.addEventListener('change', ()=> {
+        if(!mq.matches){
+          // desktop: allow all open
+          wrap.querySelectorAll('details').forEach(d=> d.open = true);
+        }
+      });
+    })();
+  </script>
+</section>
+<!-- ===== /Collapsible FAQ ===== -->
 </body>
 </html>
