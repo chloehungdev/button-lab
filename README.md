@@ -69,16 +69,36 @@ Make sure you’ve included the Button Lab CSS and JS in your project (you can c
 ---
 
 #### 🛍️ Option 2 — Use in a Shopify Store
-Drop your button into any Shopify Liquid section, product template, or custom block.
 
-```liquid
-{% comment %} Button Lab Snippet {% endcomment %}
-<button class="btn magnetic" data-confetti data-intensity="cta">
-  {{ 'Shop Now' | escape }}
-</button>
-```
+1. **Upload Files**  
+   Upload both `button-lab.css` and `button-lab.js` to your theme’s `/assets` folder inside the Shopify admin or via your code editor.
 
-All interactive animations — confetti, shine, hover motion — will work out of the box.
+2. **Include Assets in Your Theme**  
+   Open `layout/theme.liquid` and add the following lines inside the `<head>` tag:
+
+   ```liquid
+   <link href="{{ 'button-lab.css' | asset_url }}" rel="stylesheet">
+   <script src="{{ 'button-lab.js' | asset_url }}" defer></script>
+
+3. **Add Your Button to a Section or Template**  
+   Paste this snippet inside any Shopify section, product, or collection template:
+
+   ```liquid
+   {% comment %} Button Lab Snippet {% endcomment %}
+   <button class="btn magnetic" data-confetti data-intensity="cta" onclick="window.location.href='/collections/all'">
+     {{ 'Shop Now' | escape }}
+   </button>
+
+4. **Make It Clickable**  
+   Update the `onclick` attribute inside your button with your own destination link — for example:
+
+   ```html
+   onclick="window.location.href='/pages/about'"
+
+
+✅ Done!
+Your Button Lab animations (confetti, shine, ripple, hover motion, etc.) will now work seamlessly inside your Shopify theme.
+
 
 ---
 
